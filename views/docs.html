@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReviewRelay API Docs</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #ffffff;
+      color: #1a202c;
+      line-height: 1.7;
+    }
+    a { color: #4f46e5; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* LAYOUT */
+    .container { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+    header {
+      background: #1e1b4b;
+      color: #fff;
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 1.4rem; color: #a5b4fc; }
+    header a { color: #a5b4fc; font-size: 0.9rem; }
+
+    /* TYPOGRAPHY */
+    h2 { font-size: 1.5rem; font-weight: 700; margin: 2.5rem 0 1rem; color: #1a202c; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; }
+    h3 { font-size: 1.1rem; font-weight: 600; margin: 1.75rem 0 0.5rem; color: #2d3748; }
+    p { margin-bottom: 1rem; color: #4a5568; }
+
+    /* TABLES */
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; margin-bottom: 1.5rem; }
+    th { background: #f7f8fa; text-align: left; padding: 0.65rem 0.85rem; font-weight: 600; color: #374151; border-bottom: 2px solid #e5e7eb; }
+    td { padding: 0.6rem 0.85rem; border-bottom: 1px solid #e5e7eb; color: #374151; vertical-align: top; }
+    tr:hover td { background: #fafafa; }
+    code { font-family: 'SFMono-Regular', Consolas, monospace; font-size: 0.82rem; background: #f1f5f9; padding: 0.15rem 0.4rem; border-radius: 4px; color: #be185d; }
+
+    /* CODE BLOCKS */
+    pre {
+      background: #0d1117;
+      color: #c9d1d9;
+      padding: 1.25rem 1.5rem;
+      border-radius: 8px;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      margin: 1rem 0 1.5rem;
+      line-height: 1.55;
+    }
+
+    /* BADGES */
+    .method {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 0.4rem;
+    }
+    .method-get { background: #dcfce7; color: #166534; }
+    .method-post { background: #dbeafe; color: #1e40af; }
+    .auth-yes { background: #fef9c3; color: #854d0e; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+    .auth-no { background: #f1f5f9; color: #64748b; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+
+    /* CALLOUT */
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid #3b82f6;
+      padding: 1rem 1.25rem;
+      border-radius: 0 6px 6px 0;
+      margin: 1rem 0 1.5rem;
+      font-size: 0.9rem;
+      color: #1e40af;
+    }
+
+    footer { margin-top: 4rem; padding: 2rem 0; border-top: 1px solid #e2e8f0; text-align: center; color: #94a3b8; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>ReviewRelay API Documentation</h1>
+  <a href="/">← Back to Playground</a>
+</header>
+
+<div class="container">
+
+  <h2>Authentication</h2>
+  <p>All <code>/v1/*</code> routes (except <code>GET /v1/platforms</code>) require an API key passed in the request header:</p>
+  <pre>x-api-key: your-api-key-here</pre>
+  <div class="callout">
+    <strong>Demo key for testing:</strong> <code>demo-key-123</code> (Free plan, 60 req/min)
+  </div>
+
+  <h2>Rate Limits</h2>
+  <table>
+    <thead>
+      <tr><th>Plan</th><th>Rate Limit</th><th>Profiles</th><th>Platforms</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Free (<code>demo-key-123</code>)</td><td>60 req/min</td><td>1</td><td>1</td></tr>
+      <tr><td>Indie (<code>indie-key-456</code>)</td><td>300 req/min</td><td>5</td><td>3</td></tr>
+      <tr><td>Studio (<code>studio-key-789</code>)</td><td>1,000 req/min</td><td>25</td><td>All</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Endpoint Reference</h2>
+  <table>
+    <thead>
+      <tr><th>Method</th><th>Path</th><th>Auth?</th><th>Description</th><th>Key Parameters</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="method method-get">GET</span></td>
+        <td><code>/v1/reviews</code></td>
+        <td><span class="auth-yes">Required</span></td>
+        <td>Fetch reviews for a single platform + profile</td>
+        <td><code>platform</code>, <code>profile_id</code>, <code>limit</code></td>
+      </tr>
+      <tr>
+        <td><span class="method method-get">GET</span></td>
+        <td><code>/v1/reviews/aggregate</code></td>
+        <td><span class="auth-yes">Required</span></td>
+        <td>Aggregate reviews across multiple platforms</td>
+        <td><code>platforms</code> (csv), <code>profile_id</code>, <code>limit</code></td>
+      </tr>
+      <tr>
+        <td><span class="method method-get">GET</span></td>
+        <td><code>/v1/profiles/search</code></td>
+        <td><span class="auth-yes">Required</span></td>
+        <td>Search for a company profile across platforms</td>
+        <td><code>q</code>, <code>platform</code> (optional)</td>
+      </tr>
+      <tr>
+        <td><span class="method method-post">POST</span></td>
+        <td><code>/v1/webhooks</code></td>
+        <td><span class="auth-yes">Required</span></td>
+        <td>Register a webhook for new review notifications</td>
+        <td>Body: <code>url</code>, <code>profile_id</code>, <code>platforms</code></td>
+      </tr>
+      <tr>
+        <td><span class="method method-get">GET</span></td>
+        <td><code>/v1/webhooks</code></td>
+        <td><span class="auth-yes">Required</span></td>
+        <td>List all registered webhooks</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><span class="method method-get">GET</span></td>
+        <td><code>/v1/platforms</code></td>
+        <td><span class="auth-no">None</span></td>
+        <td>List all supported review platforms</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><span class="method method-get">GET</span></td>
+        <td><code>/health</code></td>
+        <td><span class="auth-no">None</span></td>
+        <td>Health check — returns API status and version</td>
+        <td>—</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- REVIEWS -->
+  <h2>Endpoints in Detail</h2>
+
+  <h3><span class="method method-get">GET</span> /v1/reviews</h3>
+  <p>Returns paginated reviews for a given platform and profile.</p>
+  <table>
+    <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>platform</code></td><td>string</td><td>Yes</td><td>One of: <code>trustpilot</code>, <code>g2</code>, <code>capterra</code></td></tr>
+      <tr><td><code>profile_id</code></td><td>string</td><td>Yes</td><td>Company slug (e.g. <code>acme-corp</code>)</td></tr>
+      <tr><td><code>limit</code></td><td>integer</td><td>No</td><td>Max reviews to return (default: 10)</td></tr>
+    </tbody>
+  </table>
+  <pre>curl -X GET "/v1/reviews?platform=trustpilot&profile_id=acme-corp&limit=5" \
+  -H "x-api-key: demo-key-123"</pre>
+
+  <h3><span class="method method-get">GET</span> /v1/reviews/aggregate</h3>
+  <p>Merges reviews from multiple platforms into a single sorted array with per-platform breakdown.</p>
+  <table>
+    <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>platforms</code></td><td>string (csv)</td><td>Yes</td><td>Comma-separated platforms: <code>trustpilot,g2,capterra</code></td></tr>
+      <tr><td><code>profile_id</code></td><td>string</td><td>Yes</td><td>Company slug</td></tr>
+      <tr><td><code>limit</code></td><td>integer</td><td>No</td><td>Max total reviews (default: 10)</td></tr>
+    </tbody>
+  </table>
+  <pre>curl -X GET "/v1/reviews/aggregate?platforms=trustpilot,g2&profile_id=acme-corp&limit=10" \
+  -H "x-api-key: demo-key-123"</pre>
+
+  <h3><span class="method method-get">GET</span> /v1/profiles/search</h3>
+  <pre>curl -X GET "/v1/profiles/search?q=acme-corp&platform=g2" \
+  -H "x-api-key: demo-key-123"</pre>
+
+  <h3><span class="method method-post">POST</span> /v1/webhooks</h3>
+  <pre>curl -X POST "/v1/webhooks" \
+  -H "x-api-key: demo-key-123" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://yoursite.com/hook",
+    "profile_id": "acme-corp",
+    "platforms": ["trustpilot", "g2"]
+  }'</pre>
+
+  <h2>Review Schema</h2>
+  <p>Every review object in the <code>data</code> array conforms to this normalized schema:</p>
+  <table>
+    <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>string</td><td>Platform-prefixed unique ID (e.g. <code>tp_abc123</code>)</td></tr>
+      <tr><td><code>platform</code></td><td>string</td><td>Source platform slug</td></tr>
+      <tr><td><code>profile_id</code></td><td>string</td><td>Company slug the review belongs to</td></tr>
+      <tr><td><code>rating</code></td><td>float</td><td>Numeric rating (1.0–5.0)</td></tr>
+      <tr><td><code>title</code></td><td>string</td><td>Review headline</td></tr>
+      <tr><td><code>body</code></td><td>string</td><td>Full review text</td></tr>
+      <tr><td><code>author</code></td><td>string</td><td>Reviewer display name</td></tr>
+      <tr><td><code>date</code></td><td>ISO 8601 string</td><td>Review submission timestamp</td></tr>
+      <tr><td><code>verified</code></td><td>boolean</td><td>Whether the review is verified by the platform</td></tr>
+      <tr><td><code>url</code></td><td>string</td><td>Deep link to original review</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Webhook Payload</h2>
+  <p>When a new review is published, ReviewRelay POSTs this payload to your registered URL:</p>
+  <pre>{
+  "event": "review.new",
+  "profile_id": "acme-corp",
+  "platform": "trustpilot",
+  "review": {
+    "id": "tp_xyz999",
+    "rating": 4.5,
+    "title": "Fantastic API",
+    "body": "...",
+    "author": "Alex P.",
+    "date": "2026-03-17T10:00:00Z",
+    "verified": true,
+    "url": "https://trustpilot.com/reviews/acme-corp/tp_xyz999"
+  },
+  "delivered_at": "2026-03-17T10:00:05Z"
+}</pre>
+
+  <h2>Error Codes</h2>
+  <table>
+    <thead><tr><th>Status</th><th>Code</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>401</code></td><td>Unauthorized</td><td>Missing or invalid <code>x-api-key</code> header</td></tr>
+      <tr><td><code>400</code></td><td>Bad Request</td><td>Missing required query param or invalid value</td></tr>
+      <tr><td><code>429</code></td><td>Too Many Requests</td><td>Rate limit exceeded — back off and retry after 60s</td></tr>
+      <tr><td><code>500</code></td><td>Internal Server Error</td><td>Unexpected server error — check status page</td></tr>
+    </tbody>
+  </table>
+  <p>All error responses use this shape:</p>
+  <pre>{ "error": "Human-readable error message" }</pre>
+
+  <h2>SDK &amp; OpenAPI Spec</h2>
+  <p>An <a href="/openapi.json">OpenAPI 3.0 JSON spec</a> is available at <code>/openapi.json</code>. You can import it into:</p>
+  <ul style="margin-left: 1.5rem; margin-bottom: 1rem; color: #4a5568;">
+    <li>Postman — File → Import → Link</li>
+    <li>Insomnia — Application → Import/Export</li>
+    <li>Any OpenAPI-compatible code generator (e.g. <code>openapi-generator-cli</code>)</li>
+  </ul>
+  <div class="callout">
+    Auto-generate a typed SDK in any language from <a href="/openapi.json">/openapi.json</a> using <code>openapi-generator-cli generate -i /openapi.json -g typescript-axios</code>.
+  </div>
+
+</div>
+
+<footer>
+  ReviewRelay API Documentation &nbsp;·&nbsp;
+  <a href="/">Back to Playground</a> &nbsp;·&nbsp;
+  <a href="/openapi.json">OpenAPI Spec</a>
+</footer>
+
+</body>
+</html>

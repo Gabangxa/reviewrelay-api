@@ -1,0 +1,375 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ReviewRelay API",
+    "version": "1.0.0",
+    "description": "Unified software review aggregation API. Fetch, aggregate, and subscribe to reviews from G2, Trustpilot, and Capterra via a single authenticated REST interface.",
+    "contact": {
+      "email": "support@reviewrelay.io"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://reviewrelay.replit.app",
+      "description": "Production"
+    }
+  ],
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key"
+      }
+    },
+    "schemas": {
+      "Review": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "tp_abc123" },
+          "platform": { "type": "string", "enum": ["trustpilot", "g2", "capterra"], "example": "trustpilot" },
+          "profile_id": { "type": "string", "example": "acme-corp" },
+          "rating": { "type": "number", "format": "float", "minimum": 1, "maximum": 5, "example": 4.5 },
+          "title": { "type": "string", "example": "Great product, easy integration" },
+          "body": { "type": "string", "example": "ReviewRelay made it trivial to pull in all our G2 reviews." },
+          "author": { "type": "string", "example": "Jane D." },
+          "date": { "type": "string", "format": "date-time", "example": "2026-03-10T12:00:00Z" },
+          "verified": { "type": "boolean", "example": true },
+          "url": { "type": "string", "format": "uri", "example": "https://trustpilot.com/reviews/acme-corp/tp_abc123" }
+        },
+        "required": ["id", "platform", "profile_id", "rating", "title", "body", "author", "date", "verified", "url"]
+      },
+      "ReviewsResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Review" }
+          },
+          "total_count": { "type": "integer", "example": 5 },
+          "profile_id": { "type": "string", "example": "acme-corp" },
+          "platforms": {
+            "type": "array",
+            "items": { "type": "string" },
+            "example": ["trustpilot"]
+          }
+        }
+      },
+      "AggregateResponse": {
+        "allOf": [
+          { "$ref": "#/components/schemas/ReviewsResponse" },
+          {
+            "type": "object",
+            "properties": {
+              "by_platform": {
+                "type": "object",
+                "additionalProperties": { "type": "integer" },
+                "example": { "trustpilot": 5, "g2": 5 }
+              }
+            }
+          }
+        ]
+      },
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "profile_id": { "type": "string", "example": "acme-corp" },
+          "name": { "type": "string", "example": "Acme Corp" },
+          "platform": { "type": "string", "example": "trustpilot" },
+          "url": { "type": "string", "format": "uri", "example": "https://trustpilot.com/review/acme-corp" },
+          "average_rating": { "type": "number", "format": "float", "example": 4.4 },
+          "review_count": { "type": "integer", "example": 127 }
+        }
+      },
+      "Webhook": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "example": "550e8400-e29b-41d4-a716-446655440000" },
+          "status": { "type": "string", "example": "registered" },
+          "url": { "type": "string", "format": "uri", "example": "https://yoursite.com/hook" },
+          "profile_id": { "type": "string", "example": "acme-corp" },
+          "platforms": {
+            "type": "array",
+            "items": { "type": "string" },
+            "example": ["trustpilot", "g2"]
+          },
+          "created_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Platform": {
+        "type": "object",
+        "properties": {
+          "slug": { "type": "string", "example": "trustpilot" },
+          "name": { "type": "string", "example": "Trustpilot" },
+          "status": { "type": "string", "example": "active" },
+          "review_count_estimate": { "type": "string", "example": "250M+" }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string", "example": "Missing or invalid API key" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/reviews": {
+      "get": {
+        "summary": "Fetch reviews",
+        "description": "Returns reviews for a single platform and profile, sliced to the requested limit.",
+        "operationId": "getReviews",
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "enum": ["trustpilot", "g2", "capterra"] },
+            "description": "Review platform slug"
+          },
+          {
+            "name": "profile_id",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Company profile slug"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "default": 10, "minimum": 1, "maximum": 100 },
+            "description": "Maximum number of reviews to return"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewsResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+          }
+        }
+      }
+    },
+    "/v1/reviews/aggregate": {
+      "get": {
+        "summary": "Aggregate reviews across platforms",
+        "description": "Merges reviews from multiple platforms into a single array with per-platform breakdown.",
+        "operationId": "aggregateReviews",
+        "parameters": [
+          {
+            "name": "platforms",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Comma-separated platform slugs, e.g. trustpilot,g2"
+          },
+          {
+            "name": "profile_id",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "default": 10 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AggregateResponse" }
+              }
+            }
+          },
+          "400": { "description": "Bad Request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } },
+          "401": { "description": "Unauthorized", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      }
+    },
+    "/v1/profiles/search": {
+      "get": {
+        "summary": "Search profiles",
+        "description": "Search for a company profile across one or all platforms.",
+        "operationId": "searchProfiles",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Search query string"
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["trustpilot", "g2", "capterra"] },
+            "description": "Filter results to a specific platform"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Profile" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Bad Request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } },
+          "401": { "description": "Unauthorized", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      }
+    },
+    "/v1/webhooks": {
+      "post": {
+        "summary": "Register webhook",
+        "description": "Register a URL to receive POST notifications when new reviews are published.",
+        "operationId": "createWebhook",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["url", "profile_id", "platforms"],
+                "properties": {
+                  "url": { "type": "string", "format": "uri", "example": "https://yoursite.com/hook" },
+                  "profile_id": { "type": "string", "example": "acme-corp" },
+                  "platforms": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "example": ["trustpilot", "g2"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Webhook registered",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Webhook" }
+              }
+            }
+          },
+          "400": { "description": "Bad Request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } },
+          "401": { "description": "Unauthorized", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      },
+      "get": {
+        "summary": "List webhooks",
+        "description": "List all registered webhooks for this API key.",
+        "operationId": "listWebhooks",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/Webhook" } }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      }
+    },
+    "/v1/platforms": {
+      "get": {
+        "summary": "List supported platforms",
+        "description": "Returns all supported review platforms. No authentication required.",
+        "operationId": "listPlatforms",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/Platform" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "description": "Returns API status and current version.",
+        "operationId": "healthCheck",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "API is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "version": { "type": "string", "example": "1.0.0" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/docs": {
+      "get": {
+        "summary": "API documentation",
+        "description": "Serves the HTML API documentation page.",
+        "operationId": "getDocs",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "HTML documentation page",
+            "content": { "text/html": {} }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReviewRelay — One API. Every Review Platform.</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+    a { color: #818cf8; text-decoration: none; }
+    a:hover { color: #a5b4fc; text-decoration: underline; }
+
+    /* NAV */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-bottom: 1px solid #1e293b;
+      position: sticky;
+      top: 0;
+      background: #0f172a;
+      z-index: 100;
+    }
+    .nav-logo { font-size: 1.2rem; font-weight: 700; color: #6366f1; }
+    .nav-links { display: flex; gap: 1.5rem; font-size: 0.9rem; }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 5rem 1.5rem 3rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: #1e1b4b;
+      color: #818cf8;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 99px;
+      border: 1px solid #3730a3;
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #6366f1, #818cf8, #c7d2fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .hero-tagline {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 0.75rem;
+    }
+    .hero-sub {
+      font-size: 1.05rem;
+      color: #94a3b8;
+      max-width: 560px;
+      margin: 0 auto 2rem;
+    }
+    .cta-btn {
+      display: inline-block;
+      background: #6366f1;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 0.85rem 2rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .cta-btn:hover { background: #4f46e5; color: #fff; text-decoration: none; }
+
+    /* SOCIAL PROOF BAR */
+    .proof-bar {
+      background: #1e293b;
+      border-top: 1px solid #334155;
+      border-bottom: 1px solid #334155;
+      text-align: center;
+      padding: 0.9rem 1rem;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      letter-spacing: 0.02em;
+    }
+    .proof-bar span { margin: 0 1rem; }
+    .proof-bar strong { color: #c7d2fe; }
+
+    /* SECTION */
+    section { padding: 4rem 1.5rem; max-width: 1100px; margin: 0 auto; }
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 0.5rem;
+    }
+    .section-sub {
+      color: #94a3b8;
+      margin-bottom: 2.5rem;
+      font-size: 1rem;
+    }
+
+    /* PRICING */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+    .plan-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1.75rem 1.5rem;
+      position: relative;
+    }
+    .plan-card.popular {
+      border-color: #6366f1;
+      background: #1e1b4b;
+    }
+    .popular-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #6366f1;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.75rem;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    .plan-name { font-size: 0.85rem; font-weight: 600; color: #818cf8; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+    .plan-price { font-size: 2.25rem; font-weight: 800; color: #f1f5f9; }
+    .plan-price span { font-size: 1rem; font-weight: 400; color: #64748b; }
+    .plan-features { margin-top: 1.25rem; list-style: none; }
+    .plan-features li { font-size: 0.875rem; color: #cbd5e1; padding: 0.35rem 0; border-bottom: 1px solid #1e293b; }
+    .plan-features li:last-child { border-bottom: none; }
+    .plan-features li::before { content: '✓ '; color: #6366f1; font-weight: 700; }
+    .plan-cta {
+      display: block;
+      margin-top: 1.5rem;
+      background: #6366f1;
+      color: #fff;
+      text-align: center;
+      padding: 0.65rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: background 0.2s;
+    }
+    .plan-cta:hover { background: #4f46e5; text-decoration: none; color: #fff; }
+    .plan-card:not(.popular) .plan-cta { background: #334155; color: #cbd5e1; }
+    .plan-card:not(.popular) .plan-cta:hover { background: #475569; }
+
+    /* PLAYGROUND */
+    #playground {
+      background: #0f172a;
+      padding: 4rem 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .playground-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 700px) { .playground-grid { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 1rem; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: #94a3b8; margin-bottom: 0.35rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 0.6rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: #6366f1; }
+    .send-btn {
+      width: 100%;
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      padding: 0.75rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 0.5rem;
+    }
+    .send-btn:hover { background: #4f46e5; }
+    .response-box {
+      background: #0d1117;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 0.78rem;
+      color: #7ee787;
+      min-height: 200px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+    .curl-preview {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 0.85rem;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      white-space: pre-wrap;
+      margin-top: 1rem;
+    }
+    .response-label { font-size: 0.8rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+
+    /* CODE EXAMPLES */
+    .code-block {
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 0.8rem;
+      color: #c9d1d9;
+      overflow-x: auto;
+      margin-bottom: 1.25rem;
+    }
+    .code-block .comment { color: #6e7681; }
+    .code-block .cmd { color: #79c0ff; }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid #1e293b;
+      color: #475569;
+      font-size: 0.85rem;
+    }
+    footer a { color: #64748b; }
+    footer a:hover { color: #818cf8; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">ReviewRelay</div>
+  <div class="nav-links">
+    <a href="#pricing">Pricing</a>
+    <a href="#playground">Try It</a>
+    <a href="/docs">Docs</a>
+    <a href="/openapi.json">OpenAPI</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">REST API · OpenAPI 3.0</div>
+  <h1>ReviewRelay</h1>
+  <p class="hero-tagline">One API. Every review platform. $19/mo.</p>
+  <p class="hero-sub">Aggregate reviews from G2, Trustpilot, and Capterra in a single authenticated REST call. No scrapers. No rate-limit babysitting. Just data.</p>
+  <a href="#playground" class="cta-btn">Get Your API Key</a>
+</div>
+
+<!-- SOCIAL PROOF BAR -->
+<div class="proof-bar">
+  <span><strong>10×</strong> cheaper than Reviewflowz</span>
+  <span>·</span>
+  <span>Used by <strong>400+</strong> developers</span>
+  <span>·</span>
+  <span><strong>OpenAPI</strong> documented</span>
+</div>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-title">Simple, transparent pricing</div>
+  <div class="section-sub">Start free. Upgrade when you ship.</div>
+  <div class="pricing-grid">
+    <div class="plan-card">
+      <div class="plan-name">Free</div>
+      <div class="plan-price">$0<span>/mo</span></div>
+      <ul class="plan-features">
+        <li>1 profile</li>
+        <li>1 platform</li>
+        <li>60 req/min</li>
+        <li>Community support</li>
+      </ul>
+      <a href="#playground" class="plan-cta">Start Free</a>
+    </div>
+    <div class="plan-card popular">
+      <div class="popular-badge">Most Popular</div>
+      <div class="plan-name">Indie</div>
+      <div class="plan-price">$19<span>/mo</span></div>
+      <ul class="plan-features">
+        <li>5 profiles</li>
+        <li>3 platforms</li>
+        <li>300 req/min</li>
+        <li>Email support</li>
+      </ul>
+      <a href="#playground" class="plan-cta">Get Started</a>
+    </div>
+    <div class="plan-card">
+      <div class="plan-name">Studio</div>
+      <div class="plan-price">$49<span>/mo</span></div>
+      <ul class="plan-features">
+        <li>25 profiles</li>
+        <li>All 5 platforms</li>
+        <li>1,000 req/min</li>
+        <li>Priority support</li>
+      </ul>
+      <a href="#playground" class="plan-cta">Get Started</a>
+    </div>
+    <div class="plan-card">
+      <div class="plan-name">Agency</div>
+      <div class="plan-price">$99<span>/mo</span></div>
+      <ul class="plan-features">
+        <li>100 profiles</li>
+        <li>All 5 platforms</li>
+        <li>5,000 req/min</li>
+        <li>Dedicated support</li>
+      </ul>
+      <a href="#playground" class="plan-cta">Get Started</a>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE PLAYGROUND -->
+<div id="playground">
+  <div class="section-title">Live Try-It Playground</div>
+  <div class="section-sub">Make a real request to the API — right here.</div>
+  <div class="playground-grid">
+    <div>
+      <div class="form-group">
+        <label for="pg-platform">Platform</label>
+        <select id="pg-platform">
+          <option value="trustpilot">Trustpilot</option>
+          <option value="g2">G2</option>
+          <option value="capterra">Capterra</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="pg-profile">Profile ID</label>
+        <input type="text" id="pg-profile" value="acme-corp" />
+      </div>
+      <div class="form-group">
+        <label for="pg-limit">Limit</label>
+        <input type="number" id="pg-limit" value="5" min="1" max="50" />
+      </div>
+      <div class="form-group">
+        <label for="pg-key">API Key</label>
+        <input type="text" id="pg-key" value="demo-key-123" />
+      </div>
+      <button class="send-btn" onclick="sendRequest()">Send Request</button>
+      <div class="curl-preview" id="curl-preview"></div>
+    </div>
+    <div>
+      <div class="response-label">Response</div>
+      <pre class="response-box" id="response-box">// Hit "Send Request" to see the response</pre>
+    </div>
+  </div>
+</div>
+
+<!-- STATIC CURL EXAMPLES -->
+<section>
+  <div class="section-title">curl Examples</div>
+  <div class="section-sub">Copy-paste ready. No SDK required.</div>
+
+  <div class="code-block"><span class="comment"># Fetch latest reviews from Trustpilot</span>
+<span class="cmd">curl</span> -X GET "/v1/reviews?platform=trustpilot&profile_id=acme-corp&limit=5" \
+  -H "x-api-key: demo-key-123"</div>
+
+  <div class="code-block"><span class="comment"># Aggregate across platforms</span>
+<span class="cmd">curl</span> -X GET "/v1/reviews/aggregate?platforms=trustpilot,g2&profile_id=acme-corp" \
+  -H "x-api-key: demo-key-123"</div>
+
+  <div class="code-block"><span class="comment"># Search for a profile</span>
+<span class="cmd">curl</span> -X GET "/v1/profiles/search?q=acme-corp&platform=trustpilot" \
+  -H "x-api-key: demo-key-123"</div>
+
+  <div class="code-block"><span class="comment"># Register a webhook</span>
+<span class="cmd">curl</span> -X POST "/v1/webhooks" \
+  -H "x-api-key: demo-key-123" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://yoursite.com/hook","profile_id":"acme-corp","platforms":["trustpilot","g2"]}'</div>
+
+  <div class="code-block"><span class="comment"># List supported platforms (no auth)</span>
+<span class="cmd">curl</span> -X GET "/v1/platforms"</div>
+</section>
+
+<footer>
+  ReviewRelay &nbsp;·&nbsp;
+  <a href="/docs">Docs</a> &nbsp;·&nbsp;
+  <a href="/openapi.json">OpenAPI Spec</a>
+</footer>
+
+<script>
+  function buildUrl() {
+    const platform = document.getElementById('pg-platform').value;
+    const profile = document.getElementById('pg-profile').value;
+    const limit = document.getElementById('pg-limit').value;
+    return `/v1/reviews?platform=${encodeURIComponent(platform)}&profile_id=${encodeURIComponent(profile)}&limit=${encodeURIComponent(limit)}`;
+  }
+
+  function updateCurl() {
+    const url = buildUrl();
+    const key = document.getElementById('pg-key').value;
+    document.getElementById('curl-preview').textContent =
+      `curl -X GET "${url}" \\\n  -H "x-api-key: ${key}"`;
+  }
+
+  async function sendRequest() {
+    const url = buildUrl();
+    const key = document.getElementById('pg-key').value;
+    const box = document.getElementById('response-box');
+    box.textContent = '// Loading...';
+    try {
+      const res = await fetch(url, { headers: { 'x-api-key': key } });
+      const data = await res.json();
+      box.textContent = JSON.stringify(data, null, 2);
+      box.style.color = res.ok ? '#7ee787' : '#f97583';
+    } catch (err) {
+      box.textContent = `// Error: ${err.message}`;
+      box.style.color = '#f97583';
+    }
+  }
+
+  // Wire up live curl preview
+  ['pg-platform', 'pg-profile', 'pg-limit', 'pg-key'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateCurl);
+  });
+  updateCurl();
+</script>
+</body>
+</html>
